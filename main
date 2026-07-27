@@ -1,0 +1,380 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gran Expedición: Fray Mamerto Esquiú</title>
+    <!-- Incluimos la librería html5-qrcode para escanear códigos QR con la cámara -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <style>
+        :root {
+            --primary: #1b4f72;
+            --secondary: #27ae60;
+            --accent: #f1c40f;
+            --bg: #f4f6f7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1, h2 { color: var(--primary); }
+
+        .btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 15px;
+        }
+
+        .btn:hover { background-color: #219653; }
+
+        .hidden { display: none !important; }
+
+        /* Estilo del Mapa de Misiones */
+        .missions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .mission-card {
+            background: #ebf5fb;
+            border: 2px solid #5499c7;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60px;
+        }
+
+        .mission-card:hover {
+            background: #d4e6f1;
+            transform: scale(1.02);
+        }
+
+        .mission-card.completed {
+            background: #d4efdf;
+            border-color: var(--secondary);
+            color: #145a32;
+        }
+
+        /* Elementos de historia y cartas */
+        .letter-box {
+            background: #fef9e7;
+            border: 3px dashed #f39c12;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin: 15px 0;
+            font-style: italic;
+        }
+
+        /* Memotest visual mejorado */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .memory-card {
+            background: #5499c7;
+            color: white;
+            padding: 25px 15px;
+            font-size: 1.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 60px;
+        }
+
+        .memory-card:hover {
+            background: #2980b9;
+        }
+
+        .memory-card.flipped {
+            background: #f39c12;
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .memory-card.matched {
+            background: var(--secondary);
+            cursor: default;
+            transform: scale(1);
+        }
+
+        .star-final {
+            font-size: 90px;
+            color: var(--accent);
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: scale(1); }
+            to { transform: scale(1.15); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- PANTALLA 1: BIENVENIDA -->
+        <div id="screen-welcome">
+            <h1>🎒 Gran Expedición de Exploradores</h1>
+            <p>Conviértete en un investigador de la historia de <strong>Fray Mamerto Esquiú</strong>. Completa las misiones, descubre pistas y gana tu gran estrella dorada.</p>
+            <button class="btn" onclick="goToMap()">¡Comenzar Aventura!</button>
+        </div>
+
+        <!-- PANTALLA 2: MAPA DE MISIONES -->
+        <div id="screen-map" class="hidden">
+            <h2>🗺️ Mapa de Misiones</h2>
+            <p>Elige una misión disponible para avanzar:</p>
+            <div class="missions-grid">
+                <div class="mission-card" id="m1" onclick="startMission(1)">Misión 1: La Carta Misteriosa</div>
+                <div class="mission-card" id="m2" onclick="startMission(2)">Misión 2: Exploradores QR</div>
+                <div class="mission-card" id="m3" onclick="startMission(3)">Misión 3: Rompecabezas Catamarca</div>
+                <div class="mission-card" id="m4" onclick="startMission(4)">Misión 4: Memotest de Exploradores</div>
+                <div class="mission-card" id="m5" onclick="startMission(5)">Misión 5: Reporteros Digitales</div>
+                <div class="mission-card" id="m6" onclick="startMission(6)">Misión 6: Viaje Virtual</div>
+                <div class="mission-card" id="m7" onclick="startMission(7)">Misión 7: Diseñamos Avatar</div>
+                <div class="mission-card" id="m8" onclick="startMission(8)">Misión 8: Libro Digital</div>
+                <div class="mission-card" id="m9" onclick="startMission(9)">Misión 9: Escape Room</div>
+                <div class="mission-card" id="m10" onclick="startMission(10)">Misión 10: Gran Feria</div>
+            </div>
+            <button class="btn hidden" id="btn-finish-all" onclick="showVictory()">Ver Recompensa Final 🌟</button>
+        </div>
+
+        <!-- PANTALLA DE JUEGO / MISIONES DINÁMICAS -->
+        <div id="screen-mission" class="hidden">
+            <h2 id="mission-title">Título de Misión</h2>
+            <div id="mission-content"></div>
+            <button class="btn hidden" id="btn-complete" onclick="completeMission()">¡Completar Misión! ✅</button>
+            <button class="btn" style="background-color: #95a5a6; margin-left: 10px;" onclick="backToMap()">Volver al Mapa</button>
+        </div>
+
+        <!-- PANTALLA FINAL: RECOMPENSA -->
+        <div id="screen-victory" class="hidden">
+            <h2>🎉 ¡Explorador Experto! 🎉</h2>
+            <p>Has completado con éxito todas las misiones de Fray Mamerto Esquiú.</p>
+            <div class="star-final">⭐</div>
+            <div style="border: 4px solid var(--accent); padding: 15px; border-radius: 10px; background: #fef9e7; margin-bottom: 15px;">
+                <h3>Diploma de Explorador Digital</h3>
+                <p>Otorgado a un gran investigador de la historia y los valores de la paz y la humildad.</p>
+            </div>
+            <button class="btn" onclick="resetGame()">Reiniciar Expedición</button>
+        </div>
+    </div>
+
+    <script>
+        let completedMissions = 0;
+        let activeMission = 1;
+        let html5QrCode = null;
+
+        let memoryGameState = {
+            cards: [
+                { id: 1, icon: '🕊️', matched: false },
+                { id: 2, icon: '🕊️', matched: false },
+                { id: 3, icon: '⛪', matched: false },
+                { id: 4, icon: '⛪', matched: false }
+            ],
+            firstSelection: null,
+            canClick: true,
+            pairsFound: 0
+        };
+
+        function goToMap() {
+            stopScanner();
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-map').classList.remove('hidden');
+        }
+
+        function backToMap() {
+            stopScanner();
+            document.getElementById('screen-mission').classList.add('hidden');
+            document.getElementById('screen-map').classList.remove('hidden');
+        }
+
+        function stopScanner() {
+            if (html5QrCode && html5QrCode.isScanning) {
+                html5QrCode.stop().catch(err => console.error("Error al detener la cámara", err));
+            }
+        }
+
+        function startMission(num) {
+            stopScanner();
+            activeMission = num;
+            document.getElementById('screen-map').classList.add('hidden');
+            document.getElementById('screen-mission').classList.remove('hidden');
+            
+            document.getElementById('mission-title').innerText = `Misión ${num}`;
+            const content = document.getElementById('mission-content');
+            const completeBtn = document.getElementById('btn-complete');
+            
+            if (num === 1) {
+                content.innerHTML = `
+                    <p>Has recibido un mensaje antiguo...</p>
+                    <div class="letter-box">
+                        "Queridos niños y niñas exploradores: Los invito a conocer mi tierra en Catamarca, a buscar siempre la paz, a cuidar de los libros y a vivir con sencillez y alegría. ¡Mucho éxito en su búsqueda! - Fray Mamerto Esquiú."
+                    </div>
+                    <p><strong>Actividad:</strong> Conversen en grupo y elijan 3 palabras que representen esta carta (ej. Paz, Catamarca, Sencillez).</p>
+                `;
+                completeBtn.classList.remove('hidden');
+            } else if (num === 2) {
+                content.innerHTML = `
+                    <p>Usa tu cámara para escanear el código QR oculto de la misión.</p>
+                    <div id="reader" style="width: 100%; max-width: 400px; margin: 0 auto;"></div>
+                    <p id="qr-result" style="margin-top: 10px; font-weight: bold; color: var(--secondary);"></p>
+                `;
+                completeBtn.classList.add('hidden');
+
+                // Inicializar escáner QR
+                setTimeout(() => {
+                    html5QrCode = new Html5Qrcode("reader");
+                    html5QrCode.start(
+                        { facingMode: "environment" }, 
+                        { fps: 10, qrbox: { width: 250, height: 250 } },
+                        (decodedText, decodedResult) => {
+                            document.getElementById('qr-result').innerText = `¡Código escaneado con éxito! Contenido: ${decodedText}`;
+                            stopScanner();
+                            completeBtn.classList.remove('hidden');
+                        },
+                        (errorMessage) => {
+                            // Errores de escaneo continuo (normales mientras no detecta un QR)
+                        }
+                    ).catch(err => {
+                        document.getElementById('qr-result').innerHTML = `<span style="color: #c0392b;">No se pudo acceder a la cámara. Asegúrate de dar permisos o usar un dispositivo compatible.</span>`;
+                    });
+                }, 300);
+
+            } else if (num === 4) {
+                memoryGameState.pairsFound = 0;
+                memoryGameState.firstSelection = null;
+                memoryGameState.canClick = true;
+                
+                content.innerHTML = `
+                    <p>Encuentra las parejas de imágenes sobre la vida de Fray Mamerto.</p>
+                    <div class="memory-grid" id="memory-board">
+                        <div class="memory-card" onclick="flipCard(0)">❓</div>
+                        <div class="memory-card" onclick="flipCard(1)">❓</div>
+                        <div class="memory-card" onclick="flipCard(2)">❓</div>
+                        <div class="memory-card" onclick="flipCard(3)">❓</div>
+                    </div>
+                    <p id="memory-status">Parejas encontradas: 0 / 2</p>
+                `;
+                completeBtn.classList.add('hidden');
+            } else {
+                content.innerHTML = `
+                    <p>¡Desafío de la Misión ${num} en proceso!</p>
+                    <p>Sigue las instrucciones de tu docente o guía para realizar esta actividad grupal o digital.</p>
+                `;
+                completeBtn.classList.remove('hidden');
+            }
+        }
+
+        function flipCard(index) {
+            if (!memoryGameState.canClick) return;
+            const cardEl = document.querySelectorAll('.memory-card')[index];
+            const clickedCard = memoryGameState.cards[index];
+
+            if (cardEl.classList.contains('matched') || cardEl.classList.contains('flipped')) return;
+
+            cardEl.innerText = clickedCard.icon;
+            cardEl.classList.add('flipped');
+
+            if (memoryGameState.firstSelection === null) {
+                memoryGameState.firstSelection = { index, icon: clickedCard.icon };
+            } else {
+                memoryGameState.canClick = false;
+                const first = memoryGameState.firstSelection;
+
+                if (first.icon === clickedCard.icon && first.index !== index) {
+                    document.querySelectorAll('.memory-card')[first.index].classList.add('matched');
+                    cardEl.classList.add('matched');
+                    memoryGameState.pairsFound++;
+                    memoryGameState.firstSelection = null;
+                    memoryGameState.canClick = true;
+
+                    document.getElementById('memory-status').innerText = `Parejas encontradas: ${memoryGameState.pairsFound} / 2`;
+
+                    if (memoryGameState.pairsFound === 2) {
+                        document.getElementById('mission-content').innerHTML += `
+                            <p style="color: var(--secondary); font-weight: bold;">¡Excelente memoria! Minijuego superado.</p>
+                        `;
+                        document.getElementById('btn-complete').classList.remove('hidden');
+                    }
+                } else {
+                    setTimeout(() => {
+                        document.querySelectorAll('.memory-card')[first.index].innerText = '❓';
+                        document.querySelectorAll('.memory-card')[first.index].classList.remove('flipped');
+                        cardEl.innerText = '❓';
+                        cardEl.classList.remove('flipped');
+                        memoryGameState.firstSelection = null;
+                        memoryGameState.canClick = true;
+                    }, 800);
+                }
+            }
+        }
+
+        function completeMission() {
+            stopScanner();
+            const card = document.getElementById(`m${activeMission}`);
+            if (!card.classList.contains('completed')) {
+                card.classList.add('completed');
+                card.innerText += " ✔️";
+                completedMissions++;
+            }
+
+            document.getElementById('screen-mission').classList.add('hidden');
+            document.getElementById('screen-map').classList.remove('hidden');
+
+            if (completedMissions === 10) {
+                document.getElementById('btn-finish-all').classList.remove('hidden');
+            }
+        }
+
+        function showVictory() {
+            document.getElementById('screen-map').classList.add('hidden');
+            document.getElementById('screen-victory').classList.remove('hidden');
+        }
+
+        function resetGame() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
